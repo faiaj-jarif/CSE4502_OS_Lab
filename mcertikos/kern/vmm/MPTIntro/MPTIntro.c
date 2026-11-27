@@ -39,6 +39,7 @@ unsigned int IDPTbl[1024][1024] gcc_aligned(PAGESIZE);
 void set_pdir_base(unsigned int index)
 {
     // TODO [Lab 2]
+    set_CR3(PDirPool[index])
 }
 
 // Returns the page directory entry # [pde_index] of the process # [proc_index].
@@ -46,7 +47,7 @@ void set_pdir_base(unsigned int index)
 unsigned int get_pdir_entry(unsigned int proc_index, unsigned int pde_index)
 {
     // TODO [Lab 2]
-    return 0;
+    return PDirPool[proc_index][pde_index];
 }
 
 // Sets the specified page directory entry with the start address of physical
@@ -56,6 +57,7 @@ void set_pdir_entry(unsigned int proc_index, unsigned int pde_index,
                     unsigned int page_index)
 {
     // TODO [Lab 2]
+    PDirPool[proc_index][pde_index]
 }
 
 // Sets the page directory entry # [pde_index] for the process # [proc_index]
