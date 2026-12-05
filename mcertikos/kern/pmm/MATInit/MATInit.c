@@ -88,13 +88,16 @@ void pmem_init(unsigned int mbi_addr)
 
         for (unsigned int j = 0; j < rows; j++)
         {
-            unsigned int row_start_addr = get_mms(j);
-            unsigned int row_end_addr = row_start_addr + get_mml(j);
-
-            if (page_start_addr >= row_start_addr && page_end_addr < row_end_addr)
+            if (is_usable(j))
             {
-                at_set_perm(i, 2);
-                break;
+                unsigned int row_start_addr = get_mms(j);
+                unsigned int row_end_addr = row_start_addr + get_mml(j);
+
+                if (page_start_addr >= row_start_addr && page_end_addr <= row_end_addr)
+                {
+                    at_set_perm(i, 2);
+                    break;
+                }
             }
         }
     }
