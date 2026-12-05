@@ -28,18 +28,38 @@
  */
 unsigned int palloc()
 {
-    static unsigned int palloc_free_index = 0;
+    unsigned int palloc_free_index = 0;
+    static unsigned int next_index = VM_USERLO_PI;
 
     mem_lock();
 
     // TODO [Lab 1]
-    for (unsigned int i = VM_USERLO_PI; i < VM_USERHI_PI; i++)
+    for (unsigned int i = next_index; i < VM_USERHI_PI; i++)
     {
-        if (at_is_norm(i))
+        if (at_is_norm(i) && !at_is_allocated(i))
         {
             palloc_free_index = i;
             at_set_allocated(i, 1);
+            next_index = i + 1;
+
+            if (next_index >= VM_USERHI_PI)
+                next_index = VM_USERLO_PI;
+
             break;
+        }
+    }
+
+    if (palloc_free_index == 0)
+    {
+        for (unsigned int i = VM_USERLO_PI; i < next_index; i++)
+        {
+            if (at_is_norm(i) && !at_is_allocated(i))
+            {
+                palloc_free_index = i;
+                at_set_allocated(i, 1);
+                next_index = i + 1;
+                break;
+            }
         }
     }
 
