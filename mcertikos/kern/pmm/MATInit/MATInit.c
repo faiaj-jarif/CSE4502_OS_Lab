@@ -77,6 +77,8 @@ void pmem_init(unsigned int mbi_addr)
     // TODO [Lab 1]
     for (unsigned int i = 0; i < nps; i++)
     {
+        at_set_perm(i, 0);
+
         if (i < VM_USERLO_PI || i >= VM_USERHI_PI)
         {
             at_set_perm(i, 1);
