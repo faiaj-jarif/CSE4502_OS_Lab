@@ -2,10 +2,10 @@
 
 #include "import.h"
 
-#define PAGESIZE      4096
-#define PDIRSIZE      (PAGESIZE * 1024)
-#define VM_USERLO     0x40000000
-#define VM_USERHI     0xF0000000
+#define PAGESIZE 4096
+#define PDIRSIZE (PAGESIZE * 1024)
+#define VM_USERLO 0x40000000
+#define VM_USERHI 0xF0000000
 #define VM_USERLO_PDE (VM_USERLO / PDIRSIZE)
 #define VM_USERHI_PDE (VM_USERHI / PDIRSIZE)
 
@@ -21,6 +21,17 @@ void pdir_init(unsigned int mbi_addr)
     idptbl_init(mbi_addr);
 
     // TODO [Lab 3]
+    for (unsigned int proc_index = 0; proc_index < NUM_IDS; proc_index++)
+    {
+
+        for (unsigned int pde_index = 0; pde_index < 1024; pde_index++)
+        {
+            if (pde_index < VM_USERLO_PDE || pde_index >= VM_USERHI_PDE)
+                set_pdir_entry_identity(proc_index, pde_index);
+            else
+                rmv_pdir_entry(proc_index, pde_index);
+        }
+    }
 }
 
 /**
@@ -33,7 +44,17 @@ void pdir_init(unsigned int mbi_addr)
 unsigned int alloc_ptbl(unsigned int proc_index, unsigned int vaddr)
 {
     // TODO [Lab 3]
-    return 0;
+    int page_index = container_alloc(proc_index);
+    if (page_index == 0)
+        return 0;
+
+    set_pdir_entry_by_va(proc_index, vaddr, page_index);
+
+    unsigned int pde_index = vaddr >> 22;
+    for (unsigned int pte_index = 0; pte_index < 1024; pte_index++)
+        rmv_ptbl_entry(proc_index, pde_index, pte_index);
+
+    return page_index;
 }
 
 // Reverse operation of alloc_ptbl.
@@ -42,4 +63,9 @@ unsigned int alloc_ptbl(unsigned int proc_index, unsigned int vaddr)
 void free_ptbl(unsigned int proc_index, unsigned int vaddr)
 {
     // TODO [Lab 3]
+    unsigned int pde = get_pdir_entry_by_va(proc_index, vaddr);
+    unsigned int page_index = pde >> 12;
+
+    rmv_pdir_entry_by_va(proc_index, vaddr);
+    container_free(proc_index, page_index);
 }

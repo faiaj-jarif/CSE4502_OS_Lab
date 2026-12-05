@@ -5,7 +5,11 @@
 
 #include "import.h"
 
-#define PT_PERM_UP  0
+#define PTE_P 1
+#define PTE_W 2
+#define PTE_U 4
+
+#define PT_PERM_UP 0
 #define PT_PERM_PTU (PTE_P | PTE_W | PTE_U)
 
 static spinlock_t pt_lk;
@@ -39,7 +43,7 @@ unsigned int IDPTbl[1024][1024] gcc_aligned(PAGESIZE);
 void set_pdir_base(unsigned int index)
 {
     // TODO [Lab 2]
-    set_CR3(PDirPool[index])
+    set_cr3(PDirPool[index]);
 }
 
 // Returns the page directory entry # [pde_index] of the process # [proc_index].
@@ -47,7 +51,7 @@ void set_pdir_base(unsigned int index)
 unsigned int get_pdir_entry(unsigned int proc_index, unsigned int pde_index)
 {
     // TODO [Lab 2]
-    return PDirPool[proc_index][pde_index];
+    return (unsigned int)PDirPool[proc_index][pde_index];
 }
 
 // Sets the specified page directory entry with the start address of physical
@@ -57,7 +61,10 @@ void set_pdir_entry(unsigned int proc_index, unsigned int pde_index,
                     unsigned int page_index)
 {
     // TODO [Lab 2]
-    PDirPool[proc_index][pde_index]
+    unsigned int page_addr = page_index << 12;
+    unsigned int val = page_addr | PT_PERM_PTU;
+
+    PDirPool[proc_index][pde_index] = (unsigned int *)val;
 }
 
 // Sets the page directory entry # [pde_index] for the process # [proc_index]
@@ -67,6 +74,10 @@ void set_pdir_entry(unsigned int proc_index, unsigned int pde_index,
 void set_pdir_entry_identity(unsigned int proc_index, unsigned int pde_index)
 {
     // TODO [Lab 2]
+    unsigned int idpt_addr = (unsigned int)IDPTbl[pde_index];
+    unsigned int val = idpt_addr | PT_PERM_PTU;
+
+    PDirPool[proc_index][pde_index] = (unsigned int *)val;
 }
 
 // Removes the specified page directory entry (sets the page directory entry to 0).
@@ -74,6 +85,7 @@ void set_pdir_entry_identity(unsigned int proc_index, unsigned int pde_index)
 void rmv_pdir_entry(unsigned int proc_index, unsigned int pde_index)
 {
     // TODO [Lab 2]
+    PDirPool[proc_index][pde_index] = (unsigned int *)0;
 }
 
 // Returns the specified page table entry.
@@ -82,7 +94,10 @@ unsigned int get_ptbl_entry(unsigned int proc_index, unsigned int pde_index,
                             unsigned int pte_index)
 {
     // TODO [Lab 2]
-    return 0;
+    unsigned int pde = (unsigned int)PDirPool[proc_index][pde_index];
+    unsigned int *ptbl = (unsigned int *)(pde & 0xFFFFF000);
+
+    return ptbl[pte_index];
 }
 
 // Sets the specified page table entry with the start address of physical page # [page_index]
@@ -92,6 +107,10 @@ void set_ptbl_entry(unsigned int proc_index, unsigned int pde_index,
                     unsigned int perm)
 {
     // TODO [Lab 2]
+    unsigned int pde = (unsigned int)PDirPool[proc_index][pde_index];
+    unsigned int *ptbl = (unsigned int *)(pde & 0xFFFFF000);
+
+    ptbl[pte_index] = (page_index << 12) | perm;
 }
 
 // Sets up the specified page table entry in IDPTbl as the identity map.
@@ -100,6 +119,7 @@ void set_ptbl_entry_identity(unsigned int pde_index, unsigned int pte_index,
                              unsigned int perm)
 {
     // TODO [Lab 2]
+    IDPTbl[pde_index][pte_index] = (pde_index << 22) | (pte_index << 12) | perm;
 }
 
 // Sets the specified page table entry to 0.
@@ -107,4 +127,8 @@ void rmv_ptbl_entry(unsigned int proc_index, unsigned int pde_index,
                     unsigned int pte_index)
 {
     // TODO [Lab 2]
+    unsigned int pde = (unsigned int)PDirPool[proc_index][pde_index];
+    unsigned int *ptbl = (unsigned int *)(pde & 0xFFFFF000);
+
+    ptbl[pte_index] = 0;
 }
