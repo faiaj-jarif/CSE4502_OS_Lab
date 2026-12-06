@@ -163,8 +163,13 @@ void container_free(unsigned int id, unsigned int page_index)
     spinlock_acquire(&container_lks[id]);
 
     // TODO [Lab 2]
-    pfree(page_index);
-    CONTAINER[id].usage--;
+    if (at_is_allocated(page_index))
+    {
+        pfree(page_index);
+
+        if (container_get_usage(id) > 0)
+            CONTAINER[id].usage--;
+    }
 
     spinlock_release(&container_lks[id]);
 }
