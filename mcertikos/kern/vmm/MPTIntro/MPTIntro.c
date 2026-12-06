@@ -5,9 +5,6 @@
 
 #include "import.h"
 
-#define PTE_P 1
-#define PTE_W 2
-#define PTE_U 4
 
 #define PT_PERM_UP 0
 #define PT_PERM_PTU (PTE_P | PTE_W | PTE_U)
