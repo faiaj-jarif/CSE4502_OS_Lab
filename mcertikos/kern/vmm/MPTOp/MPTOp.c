@@ -81,13 +81,14 @@ void set_pdir_entry_by_va(unsigned int proc_index, unsigned int vaddr,
 void idptbl_init(unsigned int mbi_addr)
 {
     // TODO [Lab 3]: Define your local variables here.
-    unsigned int perm = 0;
+    // not needed***
+
     container_init(mbi_addr);
 
     // TODO [Lab 3]
     for (unsigned int pde_index = 0; pde_index < 1024; pde_index++)
     {
-        perm = PTE_P | PTE_W;
+        unsigned int perm = PTE_P | PTE_W;
         if (pde_index < VM_USERLO_PDE || pde_index >= VM_USERHI_PDE)
             perm |= PTE_G;
 
