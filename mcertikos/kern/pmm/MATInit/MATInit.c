@@ -85,6 +85,7 @@ void pmem_init(unsigned int mbi_addr)
             continue;
         }
 
+        
         unsigned int page_start_addr = i << 12;
         unsigned int page_end_addr = page_start_addr + PAGESIZE;
 
