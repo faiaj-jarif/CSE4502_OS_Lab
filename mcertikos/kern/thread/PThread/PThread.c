@@ -15,7 +15,8 @@ unsigned int sched_ticks[NUM_CPUS];
 void thread_init(unsigned int mbi_addr)
 {
     unsigned int i;
-    for (i = 0; i < NUM_CPUS; i++) {
+    for (i = 0; i < NUM_CPUS; i++)
+    {
         sched_ticks[i] = 0;
     }
 
@@ -43,6 +44,14 @@ unsigned int thread_spawn(void *entry, unsigned int id, unsigned int quota)
     spinlock_acquire(&sched_lk);
 
     // TODO [Lab 4]
+    pid = kctx_new(entry, id, quota);
+    if (pid != NUM_IDS)
+    {
+        unsigned int cpu = get_pcpu_idx();
+        tcb_set_cpu(pid, cpu);
+        tcb_set_state(pid, TSTATE_READY);
+        tqueue_enqueue(NUM_IDS + cpu, pid);
+    }
 
     spinlock_release(&sched_lk);
 
@@ -66,18 +75,34 @@ void thread_yield(void)
     spinlock_acquire(&sched_lk);
 
     // TODO [Lab 4]
+    unsigned int old_cur_pid = get_curid();
+    unsigned int rdq = NUM_IDS + get_pcpu_idx();
+
+    tcb_set_state(old_cur_pid, TSTATE_READY);
+    tqueue_enqueue(rdq, old_cur_pid);
+
+    unsigned int new_cur_pid = tqueue_dequeue(rdq);
+    tcb_set_state(new_cur_pid, TSTATE_RUN);
+    set_curid(new_cur_pid);
+
+    spinlock_release(&sched_lk);
+
+    if (old_cur_pid != new_cur_pid)
+        kctx_switch(old_cur_pid, new_cur_pid);
 }
 
 void sched_update(void)
 {
     spinlock_acquire(&sched_lk);
     sched_ticks[get_pcpu_idx()] += 1000 / LAPIC_TIMER_INTR_FREQ;
-    if (sched_ticks[get_pcpu_idx()] >= SCHED_SLICE) {
+    if (sched_ticks[get_pcpu_idx()] >= SCHED_SLICE)
+    {
         sched_ticks[get_pcpu_idx()] = 0;
         spinlock_release(&sched_lk);
         thread_yield();
     }
-    else {
+    else
+    {
         spinlock_release(&sched_lk);
     }
 }

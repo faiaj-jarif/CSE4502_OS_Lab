@@ -14,6 +14,8 @@ void tqueue_init(unsigned int mbi_addr)
     tcb_init(mbi_addr);
 
     // TODO [Lab 4]
+    for (unsigned int id = 0; i < NUM_IDS + NUM_CPUS; i++)
+        tqueue_init_at_id(id);
 }
 
 /**
@@ -24,7 +26,24 @@ void tqueue_init(unsigned int mbi_addr)
  */
 void tqueue_enqueue(unsigned int chid, unsigned int pid)
 {
-    // TODO [Lab 4]
+    // TODO [Lab 4]'
+    unsigned int tail = tqueue_get_tail(chid);
+    if (tail == NUM_IDS)
+    {
+        tqueue_set_head(chid, pid);
+        tqueue_set_tail(chid, pid);
+
+        tcb_set_prev(pid, NUM_IDS);
+        tcb_set_next(pid, NUM_IDS);
+    }
+    else
+    {
+        tcb_set_next(tail, pid);
+        tcb_set_prev(pid, tail);
+
+        tcb_set_next(pid, NUM_IDS);
+        tqueue_set_tail(chid, pid);
+    }
 }
 
 /**
@@ -35,7 +54,26 @@ void tqueue_enqueue(unsigned int chid, unsigned int pid)
 unsigned int tqueue_dequeue(unsigned int chid)
 {
     // TODO [Lab 4]
-    return 0;
+    unsigned int head = tqueue_get_head(chid);
+    if (head == NUM_IDS)
+        return NUM_IDS;
+
+    unsigned int next = tcb_get_next(head);
+    if (next == NUM_IDS)
+    {
+        tqueue_set_head(chid, NUM_IDS);
+        tqueue_set_tail(chid, NUM_IDS);
+    }
+    else
+    {
+        tqueue_set_head(chid, next);
+        tcb_set_prev(next, NUM_IDS);
+    }
+
+    tcb_set_prev(head, NUM_IDS);
+    tcb_set_next(head, NUM_IDS);
+
+    return head;
 }
 
 /**
@@ -45,4 +83,19 @@ unsigned int tqueue_dequeue(unsigned int chid)
 void tqueue_remove(unsigned int chid, unsigned int pid)
 {
     // TODO [Lab 4]
+    unsigned int prev = tcb_get_prev(pid);
+    unsigned int next = tcb_get_next(pid);
+
+    if (prev == NUM_IDS)
+        tqueue_set_head(chid, next);
+    else
+        tcb_set_next(prev, next);
+
+    if (next == NUM_IDS)
+        tqueue_set_tail(chid, prev);
+    else
+        tcb_set_prev(next, prev);
+
+    tcb_set_prev(pid, NUM_IDS);
+    tcb_set_next(pid, NUM_IDS);
 }
